@@ -86,6 +86,21 @@ body.editing .plus{cursor:grab}
 @keyframes ring{0%{transform:scale(.8);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
 .draft{fill:#a3232f22;stroke:var(--red);pointer-events:none}
 body.turning .stage{cursor:progress}
+/* Bible references: invisible hover zones; outlined in blue while editing */
+.ref{fill:transparent;stroke:none;pointer-events:all}
+body.editing .ref{fill:#1f6feb14;stroke:#1f6feb;stroke-dasharray:3 2;cursor:pointer}
+body.editing .ref.has{fill:#1f6feb2e;stroke-dasharray:none}
+body.editing .ref.sel{fill:#1f6feb40;stroke-width:2.5}
+.vpop{position:fixed;z-index:9;width:min(400px,calc(100vw - 24px));max-height:min(60vh,520px);overflow:auto;background:var(--panel);color:var(--ink);border-radius:12px;box-shadow:0 14px 44px #0006,0 0 0 1px #0001;padding:14px 18px 14px;transform-origin:var(--ox) var(--oy)}
+.vpop h3{margin:0 0 6px;font:600 16px/1.3 "Source Sans 3",system-ui,sans-serif;color:var(--redl)}
+.vpop p{margin:0 0 .6em;font:17px/1.5 Georgia,"Times New Roman",serif}
+.vpop p:last-child{margin-bottom:0}
+.vpop sup{font:700 11px "Source Sans 3",system-ui,sans-serif;color:var(--mute);margin-right:2px;vertical-align:.45em}
+#esvnote{flex:none;align-self:stretch;margin:2px 4px 0;font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
+#esvnote a{color:inherit}
+body:not(.shownote) #esvnote{display:none}
+ol.list .dot.blue{background:#1f6feb}
+ol.list .dot.empty{background:none;border:2px solid #1f6feb;color:#1f6feb}
 .hint{flex:none;align-self:stretch;margin:4px 4px 0;color:var(--mute);font-size:14px}
 .hint:empty{display:none}
 @media(max-width:700px),(pointer:coarse) and (max-height:600px){.plus{border-width:1.5px}.plus::after{inset:-3px}}
@@ -103,6 +118,7 @@ body.turning .stage{cursor:progress}
       </div>
     </div>
     <p class="hint" id="hint"></p>
+    <p id="esvnote">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. <a href="https://www.esv.org" target="_blank" rel="noopener">www.esv.org</a></p>
   </section>
 
   <style>
@@ -125,7 +141,7 @@ body.turning .stage{cursor:progress}
   <aside id="aside">
     <div class="card">
       <h2>Edit blowups</h2>
-      <p>Choose <b>New blowup</b>, then drag across the page to highlight an area. Drag the <b style="color:var(--redl)">+</b> wherever you want it. Drag the box or its corners to adjust it.</p>
+      <p>Choose <b>New blowup</b>, then drag across the page to highlight an area. Drag the <b style="color:var(--redl)">+</b> wherever you want it. Drag the box or its corners to adjust it. Click a <b style="color:#1f6feb">blue box</b> to type the passage for a Bible reference.</p>
       <div class="row">
         <button class="btn primary" id="newBtn">New blowup</button>
         <button class="btn" id="undoBtn" disabled>Undo</button>
@@ -143,13 +159,28 @@ body.turning .stage{cursor:progress}
         <button class="btn danger" id="delBtn">Delete</button>
       </div>
     </div>
+    <div class="card" id="refEditor" hidden>
+      <h2>Bible reference</h2>
+      <p>Type the passage for this reference. On a computer, hovering over the reference shows it.</p>
+      <label for="rTitle">Heading</label>
+      <input type="text" id="rTitle">
+      <label for="rBody">Passage text</label>
+      <textarea id="rBody" placeholder="Type the verses. Put a verse number in brackets, like [8], to show it small. A blank line starts a new paragraph."></textarea>
+      <p id="rShared" style="margin:8px 0 0;font-size:14px"></p>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="rPreview">Preview</button>
+        <button class="btn danger" id="rClear">Clear text</button>
+      </div>
+    </div>
     <div class="card">
       <h2 id="listTitle">On these pages</h2>
       <ol class="list" id="list"></ol>
+      <h2 style="margin-top:16px">Bible references</h2>
+      <ol class="list" id="refList"></ol>
     </div>
     <div class="card">
       <h2>Publish</h2>
-      <p>Edits here are a draft kept only in this browser. To publish them, choose <b>Copy all</b>, then on GitHub open <b>blowups.json</b>, choose Edit, replace everything with what you copied and commit.</p>
+      <p>Edits here are a draft kept only in this browser. To publish them, choose <b>Copy all</b> and send that text to whoever updates the site, or paste the blowups and verses into blowups.json and verses.json on GitHub.</p>
       <div class="row">
         <button class="btn" id="copyBtn">Copy all</button>
         <button class="btn" id="importBtn">Paste backup</button>
@@ -241,7 +272,7 @@ function loadLocal() { try { const v = JSON.parse(localStorage.getItem(KEY) || "
 
 function persist(id) {
   saveLocal();
-  status("Draft saved in this browser. To publish it, choose Copy all and paste it into blowups.json on GitHub.");
+  status("Draft saved in this browser. To publish it, choose Copy all and follow the steps under Publish.");
 }
 function refused(e) {
   canWrite = false;
@@ -294,6 +325,12 @@ function render() {
       h.dataset.id = it.id; h.dataset.c = c;
     }
   }
+  if (editing || versesOn()) REFS.forEach(r => {
+    if (r.s !== spread || (single && (r.x + r.w / 2 < HALF ? 0 : 1) !== half)) return;
+    if (!editing && !verseFor(r)) return; // nothing typed yet: no hover popup
+    const z = el("rect", {class: "ref" + (verses[r.key]?.body?.trim() ? " has" : "") + (r.key === selRef ? " sel" : ""), x: r.x - 1, y: r.y - 1, width: r.w + 2, height: r.h + 2, "stroke-width": k * 1.5}, ov);
+    z.dataset.key = r.key;
+  });
   for (const it of list) {
     const g = el("g", {class: "plus" + (it.id === selId ? " sel" : ""), transform: `translate(${it.px * SW} ${it.py * SH})`, tabindex: 0, role: "button", "aria-label": "Zoom in: " + (it.title || "untitled blowup")}, ov);
     g.dataset.id = it.id;
@@ -321,6 +358,7 @@ function render() {
   $("listTitle").textContent = single ? "On page " + pageNo(spread, half) : "On " + SPREADS[spread].label.toLowerCase();
   fillPick();
   // editor
+  renderRefPanel();
   const it = byId(selId);
   $("editor").hidden = !it;
   if (it) {
@@ -329,7 +367,7 @@ function render() {
   }
   $("hint").textContent = editing
     ? (drawing ? "Drag across the page to highlight the area for this blowup. Press Esc to cancel." : "Click a box or a + to select it.")
-    : (dbReady ? "" : "Loading…");
+    : (dbReady || !db ? "" : "Loading…");
 }
 
 /* Page pictures: each spread gets its own <image>, loaded ahead of time. A page turn waits until the
@@ -363,6 +401,7 @@ function preloadAround(s) {
 }
 function showSpread(s, fromHash, h) {
   document.body.classList.remove("turning");
+  hideVerse(true);
   spread = s; half = Math.min(h, halves(s) - 1);
   for (const k in pics) pics[k].setAttribute("display", +k === s ? "inline" : "none");
   $("sv").setAttribute("aria-label", single ? "Page " + pageNo(s, half) + " of Divine Service, Setting Three" : SPREADS[s].alt);
@@ -402,16 +441,17 @@ function fillPick() {
 
 function setEditing(on) {
   editing = on; drawing = false;
+  hideVerse(true);
   document.body.classList.toggle("editing", on);
   document.body.classList.remove("drawing");
   $("editBtn").classList.toggle("on", on);
   $("editBtn").setAttribute("aria-pressed", on);
   $("editBtn").textContent = on ? "Done editing" : "Edit";
-  if (!on) selId = null;
+  if (!on) { selId = null; selRef = null; }
   render();
   requestAnimationFrame(fit);
 }
-function select(id) { selId = id; render(); }
+function select(id) { selId = id; if (id) selRef = null; render(); }
 
 /* ---------- pointer editing ---------- */
 const ov = $("ov");
@@ -433,9 +473,11 @@ $("sv").addEventListener("pointerdown", e => {
     $("sv").setPointerCapture(e.pointerId);
     return;
   }
+  const rz = e.target.closest(".ref");
+  if (rz) { e.preventDefault(); selId = null; selRef = rz.dataset.key; render(); return; }
   const plus = e.target.closest(".plus"), area = e.target.closest(".area, .h");
   const t = plus || area;
-  if (!t) { if (selId) select(null); return; }
+  if (!t) { if (selId || selRef) { selRef = null; select(null); } return; }
   e.preventDefault();
   const it = byId(t.dataset.id);
   selId = it.id;
@@ -567,7 +609,7 @@ addEventListener("keydown", e => {
 /* ---------- backup ---------- */
 const dlg = $("dlg");
 $("copyBtn").onclick = async () => {
-  const txt = JSON.stringify(items.map(clean), null, 1);
+  const txt = JSON.stringify({blowups: items.map(clean), verses: cleanVerses(verses)}, null, 1);
   $("dlgTitle").textContent = "Copy all";
   $("dlgArea").value = txt; $("dlgArea").readOnly = true; $("dlgOk").hidden = true;
   let ok = false;
@@ -584,9 +626,14 @@ $("importBtn").onclick = () => {
 $("dlgCancel").onclick = () => dlg.close();
 $("dlgOk").onclick = () => {
   let v;
-  try { v = JSON.parse($("dlgArea").value); if (!Array.isArray(v)) throw 0; }
+  try { v = JSON.parse($("dlgArea").value); if (!Array.isArray(v) && !Array.isArray(v?.blowups)) throw 0; }
   catch (e) { $("dlgText").textContent = "That text isn't a backup from this page. Check that you pasted all of it."; return; }
-  pushUndo(); setAll(v.map(clean)); dlg.close(); status("Backup restored.");
+  pushUndo(); setAll((Array.isArray(v) ? v : v.blowups).map(clean));
+  if (!Array.isArray(v) && v.verses && typeof v.verses === "object") {
+    const nv = cleanVerses(v.verses);
+    for (const k of new Set([...Object.keys(verses), ...Object.keys(nv)])) { if (JSON.stringify(verses[k]) !== JSON.stringify(nv[k])) { if (nv[k]) verses[k] = nv[k]; else delete verses[k]; persistVerse(k); } }
+  }
+  dlg.close(); render(); status("Backup restored.");
 };
 
 /* ---------- popup ---------- */
@@ -663,7 +710,7 @@ function fit() {
   const cs = getComputedStyle(wrap), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const W = sec.clientWidth - padX;
   const free = getComputedStyle(document.body).overflow === "hidden";
-  const hh = $("hint").offsetHeight ? $("hint").offsetHeight + 4 : 0;
+  const hh = ($("hint").offsetHeight ? $("hint").offsetHeight + 4 : 0) + ($("esvnote").offsetHeight ? $("esvnote").offsetHeight + 2 : 0);
   const H = free ? sec.clientHeight - hh - padY : Infinity;
   const nw = Math.max(120, Math.floor(Math.min(W, H * VW() / SH)));
   $("stage").style.aspectRatio = VW() + " / " + SH;
@@ -671,33 +718,153 @@ function fit() {
 }
 const fitObs = new ResizeObserver(fit); fitObs.observe(sec); fitObs.observe(document.body); fitObs.observe($("hint"));
 
+/* ---------- Bible references ---------- */
+// Each zone sits exactly on a printed reference (page units, from the PDF's own text layout).
+const REFS = [{"key": "1-matthew-28-19b", "s": 1, "ref": "Matthew 28:19b", "x": 292.99, "y": 240.88, "w": 47.38, "h": 6.21}, {"key": "1-matthew-18-20", "s": 1, "ref": "Matthew 18:20", "x": 342.3, "y": 240.88, "w": 20.41, "h": 6.21}, {"key": "1-psalm-124-8", "s": 1, "ref": "Psalm 124:8", "x": 328.84, "y": 315.2, "w": 33.86, "h": 6.21}, {"key": "1-psalm-32-5", "s": 1, "ref": "Psalm 32:5", "x": 332.46, "y": 337.11, "w": 30.25, "h": 6.21}, {"key": "1-hebrews-10-22", "s": 1, "ref": "Hebrews 10:22", "x": 317.8, "y": 281.67, "w": 44.91, "h": 6.21}, {"key": "1-john-20-19-23", "s": 1, "ref": "John 20:19–23", "x": 535.29, "y": 162.01, "w": 44.7, "h": 6.21}, {"key": "1-mark-16-16", "s": 1, "ref": "Mark 16:16", "x": 689.28, "y": 268.93, "w": 33.79, "h": 6.21}, {"key": "1-john-1-12", "s": 1, "ref": "John 1:12", "x": 725.0, "y": 268.93, "w": 26.51, "h": 6.21}, {"key": "2-mark-10-47", "s": 2, "ref": "Mark 10:47", "x": 330.67, "y": 349.93, "w": 32.04, "h": 6.21}, {"key": "2-luke-2-14", "s": 2, "ref": "Luke 2:14", "x": 694.78, "y": 65.89, "w": 28.29, "h": 6.21}, {"key": "2-john-1-29", "s": 2, "ref": "John 1:29", "x": 724.99, "y": 65.89, "w": 26.51, "h": 6.21}, {"key": "3-2-timothy-4-22", "s": 3, "ref": "2 Timothy 4:22", "x": 709.79, "y": 299.7, "w": 41.71, "h": 6.21}, {"key": "5-philippians-4-7", "s": 5, "ref": "Philippians 4:7", "x": 322.48, "y": 395.72, "w": 39.46, "h": 6.21}, {"key": "5-psalm-51-10-12", "s": 5, "ref": "Psalm 51:10–12", "x": 318.46, "y": 445.4, "w": 44.24, "h": 6.21}, {"key": "5-1-timothy-2-1-4", "s": 5, "ref": "1 Timothy 2:1–4", "x": 702.32, "y": 505.18, "w": 49.18, "h": 6.21}, {"key": "6-isaiah-6-3", "s": 6, "ref": "Isaiah 6:3", "x": 682.48, "y": 65.89, "w": 28.53, "h": 6.21}, {"key": "6-matthew-21-9", "s": 6, "ref": "Matthew 21:9", "x": 712.94, "y": 65.89, "w": 38.57, "h": 6.21}, {"key": "6-2-timothy-4-22", "s": 6, "ref": "2 Timothy 4:22", "x": 320.99, "y": 130.95, "w": 41.71, "h": 6.21}, {"key": "6-colossians-3-1", "s": 6, "ref": "Colossians 3:1", "x": 320.14, "y": 275.4, "w": 42.57, "h": 6.21}, {"key": "6-psalm-136", "s": 6, "ref": "Psalm 136", "x": 330.02, "y": 423.45, "w": 32.69, "h": 6.21}, {"key": "7-matthew-26-26-28", "s": 7, "ref": "Matthew 26:26–28", "x": 651.1, "y": 55.99, "w": 54.32, "h": 6.21}, {"key": "7-mark-14-22-24", "s": 7, "ref": "Mark 14:22–24", "x": 707.34, "y": 55.99, "w": 44.17, "h": 6.21}, {"key": "7-luke-22-19-20", "s": 7, "ref": "Luke 22:19–20", "x": 642.75, "y": 64.99, "w": 42.28, "h": 6.21}, {"key": "7-1-corinthians-11-23-25", "s": 7, "ref": "1 Corinthians 11:23–25", "x": 686.96, "y": 64.99, "w": 64.56, "h": 6.21}, {"key": "7-matthew-6-9-13", "s": 7, "ref": "Matthew 6:9–13", "x": 317.37, "y": 64.99, "w": 45.34, "h": 6.21}, {"key": "7-john-20-19", "s": 7, "ref": "John 20:19", "x": 721.38, "y": 434.44, "w": 30.13, "h": 6.21}, {"key": "8-john-1-29", "s": 8, "ref": "John 1:29", "x": 336.19, "y": 66.79, "w": 26.51, "h": 6.21}, {"key": "8-luke-2-29-32", "s": 8, "ref": "Luke 2:29–32", "x": 714.59, "y": 289.99, "w": 36.92, "h": 6.21}, {"key": "9-psalm-107-1", "s": 9, "ref": "Psalm 107:1", "x": 328.84, "y": 433.39, "w": 33.86, "h": 6.21}, {"key": "9-2-timothy-4-22", "s": 9, "ref": "2 Timothy 4:22", "x": 709.79, "y": 441.9, "w": 41.71, "h": 6.21}, {"key": "10-psalm-103-1", "s": 10, "ref": "Psalm 103:1", "x": 324.82, "y": 79.87, "w": 37.89, "h": 6.21}, {"key": "10-numbers-6-24-26", "s": 10, "ref": "Numbers 6:24–26", "x": 313.64, "y": 217.99, "w": 49.06, "h": 6.21}];
+const VKEY = "ds3-verses-v1";
+let verses = {}, selRef = null;
+const vTimers = {};
+function cleanVerses(o) {
+  const out = {};
+  for (const r of REFS) { const v = o?.[r.key]; if (v && (String(v.title ?? "").trim() || String(v.body ?? "").trim())) out[r.key] = {title: String(v.title ?? ""), body: String(v.body ?? "")}; }
+  return out;
+}
+function saveVLocal() { try { localStorage.setItem(VKEY, JSON.stringify(verses)); } catch (e) {} }
+function loadVLocal() { try { return cleanVerses(JSON.parse(localStorage.getItem(VKEY) || "{}")); } catch (e) { return {}; } }
+function persistVerse(key) {
+  saveVLocal();
+  status("Draft saved in this browser. To publish it, choose Copy all and follow the steps under Publish.");
+}
+// the passage shown for a reference: its own text, or the text typed for the same reference elsewhere
+function verseFor(r) {
+  const own = verses[r.key];
+  if (own?.body?.trim()) return {title: own.title.trim() || r.ref + " (ESV)", body: own.body};
+  const twin = REFS.find(o => o.ref === r.ref && verses[o.key]?.body?.trim());
+  return twin ? {title: verses[twin.key].title.trim() || r.ref + " (ESV)", body: verses[twin.key].body} : null;
+}
+const hoverMQ = matchMedia("(hover: hover) and (pointer: fine)");
+const versesOn = () => hoverMQ.matches && !single && !editing;
+function syncNote() {
+  const show = hoverMQ.matches && !single && !editing && Object.values(verses).some(v => v.body.trim());
+  if (document.body.classList.contains("shownote") !== show) { document.body.classList.toggle("shownote", show); requestAnimationFrame(fit); }
+}
+hoverMQ.addEventListener("change", () => { render(); });
+oneMQ.addEventListener("change", () => hideVerse(true));
+
+function renderRefPanel() {
+  syncNote();
+  const r = REFS.find(o => o.key === selRef);
+  $("refEditor").hidden = !(editing && r);
+  if (editing && r) {
+    const v = verses[r.key] || {title: "", body: ""};
+    $("rTitle").placeholder = r.ref + " (ESV)";
+    if (document.activeElement !== $("rTitle")) $("rTitle").value = v.title;
+    if (document.activeElement !== $("rBody")) $("rBody").value = v.body;
+    const twin = !v.body.trim() && REFS.find(o => o.key !== r.key && o.ref === r.ref && verses[o.key]?.body?.trim());
+    $("rShared").textContent = twin ? "Until you type text here, this reference shows the passage you typed for " + r.ref + " on page " + pageOf(twin) + "." : "";
+  }
+  const ol = $("refList"); ol.textContent = "";
+  const mine = REFS.filter(o => o.s === spread && (!single || (o.x + o.w / 2 < HALF ? 0 : 1) === half));
+  mine.forEach(o => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.className = o.key === selRef ? "sel" : "";
+    const has = !!verses[o.key]?.body?.trim(), shared = !has && !!verseFor(o);
+    const d = document.createElement("span"); d.className = "dot " + (has || shared ? "blue" : "empty"); d.textContent = has ? "✓" : shared ? "=" : "";
+    const t = document.createElement("span"); t.textContent = o.ref + (has ? "" : shared ? " (same text as another page)" : " (no text yet)");
+    b.append(d, t); b.onclick = () => { selId = null; selRef = o.key; render(); $("rBody").focus(); };
+    li.append(b); ol.append(li);
+  });
+  if (!mine.length) { const li = document.createElement("li"); li.style.color = "var(--mute)"; li.style.fontSize = "15px"; li.textContent = "None on these pages."; ol.append(li); }
+}
+function pageOf(r) { return pageNo(r.s, r.x + r.w / 2 < HALF ? 0 : 1); }
+for (const [fid, key] of [["rTitle", "title"], ["rBody", "body"]]) {
+  $(fid).addEventListener("input", () => {
+    if (!selRef) return;
+    const v = verses[selRef] || {title: "", body: ""};
+    v[key] = $(fid).value;
+    if (v.title.trim() || v.body.trim()) verses[selRef] = v; else delete verses[selRef];
+    persistVerse(selRef);
+    render();
+  });
+}
+$("rClear").onclick = () => { if (!selRef) return; delete verses[selRef]; persistVerse(selRef); $("rTitle").value = ""; $("rBody").value = ""; render(); status("Passage text cleared."); };
+$("rPreview").onclick = () => { const z = $("ov").querySelector(`.ref[data-key="${selRef}"]`); if (z) showVerse(z, true); };
+
+// hover popup (desktop): grows out of the reference
+let vpop = null, vFor = null, vHide = 0;
+function fillVerse(box, txt) {
+  for (const para of txt.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)) {
+    const p = document.createElement("p");
+    para.split("\n").forEach((line, li) => {
+      if (li) p.append(document.createElement("br"));
+      for (const bit of line.split(/(\[\d+\])/)) {
+        const m = bit.match(/^\[(\d+)\]$/);
+        if (m) { const sup = document.createElement("sup"); sup.textContent = m[1]; p.append(sup); }
+        else if (bit) p.append(bit);
+      }
+    });
+    box.append(p);
+  }
+}
+function showVerse(zone, preview) {
+  const r = REFS.find(o => o.key === zone.dataset.key), v = r && verseFor(r);
+  clearTimeout(vHide);
+  if (!v) { if (preview) status("Type the passage first, then choose Preview."); return; }
+  if (vFor === r.key && vpop) return;
+  hideVerse(true);
+  vFor = r.key;
+  const box = document.createElement("div"); box.className = "vpop"; box.setAttribute("role", "tooltip");
+  const h = document.createElement("h3"); h.textContent = v.title;
+  box.append(h); fillVerse(box, v.body);
+  box.addEventListener("pointerenter", () => clearTimeout(vHide));
+  box.addEventListener("pointerleave", () => hideVerse());
+  document.body.append(box); vpop = box;
+  // measured with offsetWidth/Height, which ignore the grow animation's scaling
+  const z = zone.getBoundingClientRect(), bw = box.offsetWidth, bh = box.offsetHeight, m = 10;
+  let top = z.bottom + 8; if (top + bh > innerHeight - m) top = Math.max(m, z.top - 8 - bh);
+  let left = Math.min(Math.max(m, z.left + z.width / 2 - bw / 2), innerWidth - m - bw);
+  box.style.left = left + "px"; box.style.top = top + "px";
+  box.style.setProperty("--ox", (z.left + z.width / 2 - left) + "px"); box.style.setProperty("--oy", (z.top + z.height / 2 - top) + "px");
+  if (!reduce.matches && box.animate) box.animate([{transform: "scale(.15)", opacity: 0}, {transform: "none", opacity: 1}], {duration: 220, easing: "cubic-bezier(.2,.8,.2,1)"});
+  if (preview) { const off = ev => { if (!box.contains(ev.target)) { hideVerse(true); removeEventListener("pointerdown", off, true); } }; setTimeout(() => addEventListener("pointerdown", off, true)); }
+}
+function hideVerse(now) {
+  clearTimeout(vHide);
+  const go = () => { if (vpop) { const b = vpop; vpop = null; vFor = null; if (!now && !reduce.matches && b.animate) b.animate([{opacity: 1}, {opacity: 0}], {duration: 120}).onfinish = () => b.remove(); else b.remove(); } };
+  if (now) go(); else vHide = setTimeout(go, 220);
+}
+$("sv").addEventListener("pointerover", e => { const z = e.target.closest?.(".ref"); if (z && versesOn()) showVerse(z); });
+$("sv").addEventListener("pointerout", e => { const z = e.target.closest?.(".ref"); if (z && versesOn() && !z.contains(e.relatedTarget)) hideVerse(); });
+addEventListener("keydown", e => { if (e.key === "Escape") hideVerse(true); });
+
 /* ---------- start ---------- */
-// Visitors always see the published blowups (blowups.json). Add ?edit to the address to edit a draft
-// that is kept in this browser; Copy all gives the text to paste into blowups.json on GitHub.
+// Visitors always see the published data (blowups.json, verses.json). Add ?edit to the address
+// to edit a draft kept in this browser.
 const CAN_EDIT = new URLSearchParams(location.search).has("edit");
 $("editBtn").hidden = !CAN_EDIT;
 readHash();
 setEditing(false);
 (async () => {
-  let published = [];
-  try {
-    const r = await fetch("blowups.json", {cache: "no-cache"});
-    if (!r.ok) throw new Error(r.status);
-    const v = await r.json();
-    if (Array.isArray(v)) published = v.map(clean);
-  } catch (e) { console.warn("Couldn't load blowups.json", e); }
-  const draft = CAN_EDIT ? loadLocal() : [];
-  let hasDraft = false;
-  try { hasDraft = CAN_EDIT && localStorage.getItem(KEY) !== null; } catch (e) {}
-  items = hasDraft ? draft : published.map(clean); // a copy, so edits never change the published list
+  const getJSON = async (f, empty) => {
+    try { const r = await fetch(f, {cache: "no-cache"}); if (!r.ok) throw new Error(r.status); return await r.json(); }
+    catch (e) { console.warn("Couldn't load " + f, e); return empty; }
+  };
+  const [pb, pv] = await Promise.all([getJSON("blowups.json", []), getJSON("verses.json", {})]);
+  const published = Array.isArray(pb) ? pb.map(clean) : [];
+  const pubVerses = cleanVerses(pv);
+  let hasDraft = false, hasVDraft = false;
+  try { hasDraft = CAN_EDIT && localStorage.getItem(KEY) !== null; hasVDraft = CAN_EDIT && localStorage.getItem(VKEY) !== null; } catch (e) {}
+  items = hasDraft ? loadLocal() : published.map(clean); // a copy, so edits never change the published data
+  verses = hasVDraft ? loadVLocal() : cleanVerses(pubVerses);
   dbReady = true;
-  if (CAN_EDIT) status(hasDraft ? "Showing your draft from this browser." : "Showing the published blowups. Your changes are kept as a draft in this browser.");
-  $("resetBtn") && ($("resetBtn").onclick = () => {
+  if (CAN_EDIT) status(hasDraft || hasVDraft ? "Showing your draft from this browser." : "Showing the published site. Your changes are kept as a draft in this browser.");
+  $("resetBtn").onclick = () => {
     document.activeElement?.blur?.();
     pushUndo(); setAll(published.map(clean));
-    try { localStorage.removeItem(KEY); } catch (e) {}
-    status("Back to the published blowups.");
-  });
+    verses = cleanVerses(pubVerses);
+    try { localStorage.removeItem(KEY); localStorage.removeItem(VKEY); } catch (e) {}
+    render(); status("Back to the published site.");
+  };
   render();
 })();
 }
