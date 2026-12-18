@@ -85,6 +85,7 @@ body.editing .plus{cursor:grab}
 .plus.sel .dot{stroke:var(--ink)}
 @keyframes ring{0%{transform:scale(.8);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
 .draft{fill:#a3232f22;stroke:var(--red);pointer-events:none}
+body.turning .stage{cursor:progress}
 .hint{flex:none;align-self:stretch;margin:4px 4px 0;color:var(--mute);font-size:14px}
 .hint:empty{display:none}
 @media(max-width:700px),(pointer:coarse) and (max-height:600px){.plus{border-width:1.5px}.plus::after{inset:-3px}}
@@ -96,7 +97,7 @@ body.editing .plus{cursor:grab}
         <svg id="sv" viewBox="0 0 792 612" role="group" aria-label="Pages 184 and 185 of Divine Service, Setting Three: Confession and Absolution">
           <defs><clipPath id="pc"><rect id="pcr" x="0" y="0" width="792" height="612"/></clipPath></defs>
           <rect id="pbg" x="0" y="0" width="792" height="612" fill="#fff"/>
-          <image id="page" href="spread1.svg" x="0" y="0" width="792" height="612" preserveAspectRatio="none" clip-path="url(#pc)"/>
+          <g id="pages" clip-path="url(#pc)"></g>
           <g id="ov"></g>
         </svg>
       </div>
@@ -331,12 +332,41 @@ function render() {
     : (dbReady ? "" : "Loading…");
 }
 
+/* Page pictures: each spread gets its own <image>, loaded ahead of time. A page turn waits until the
+   new picture is ready, then swaps the picture, the view and the "+" icons together in one step. */
+const pics = {}, ready = {};
+function ensure(n) {
+  if (ready[n]) return ready[n];
+  const im = el("image", {href: SPREADS[n].src, x: 0, y: 0, width: SW, height: SH, preserveAspectRatio: "none", display: "none"}, $("pages"));
+  pics[n] = im;
+  ready[n] = new Promise(res => {
+    const pre = new Image();
+    let done = false; const fin = () => { if (!done) { done = true; pics[n].loaded = true; res(); } };
+    pre.onload = () => (pre.decode ? pre.decode().catch(() => {}) : Promise.resolve()).then(fin);
+    pre.onerror = fin;
+    setTimeout(fin, 15000);
+    pre.src = SPREADS[n].src;
+  });
+  return ready[n];
+}
+let navTok = 0, pend = null;
 function setSpread(s, fromHash, h = 0) {
+  const tok = ++navTok;
+  pend = [s, h];
+  navButtons();
+  const go = () => { if (tok !== navTok) return; pend = null; showSpread(s, fromHash, h); preloadAround(s); };
+  if (pics[s]?.loaded) go(); else { document.body.classList.add("turning"); ensure(s).then(go); }
+}
+function preloadAround(s) {
+  const order = [s + 1, s - 1, ...Array.from({length: COUNT}, (_, i) => i + 1)].filter(n => n >= 1 && n <= COUNT);
+  (async () => { for (const n of order) await ensure(n); })();
+}
+function showSpread(s, fromHash, h) {
+  document.body.classList.remove("turning");
   spread = s; half = Math.min(h, halves(s) - 1);
-  $("page").setAttribute("href", SPREADS[s].src);
+  for (const k in pics) pics[k].setAttribute("display", +k === s ? "inline" : "none");
   $("sv").setAttribute("aria-label", single ? "Page " + pageNo(s, half) + " of Divine Service, Setting Three" : SPREADS[s].alt);
-  const v = views(), i = curView();
-  $("prevBtn").disabled = i <= 0; $("nextBtn").disabled = i >= v.length - 1;
+  navButtons();
   const si = byId(selId);
   if (si && (si.s !== s || (single && sideOf(si) !== half))) selId = null;
   if (drawing) { drawing = false; document.body.classList.remove("drawing"); }
@@ -353,8 +383,10 @@ function views() {
   for (let n = 1; n <= COUNT; n++) for (let h = 0; h < (single ? halves(n) : 1); h++) v.push([n, h]);
   return v;
 }
-function curView() { return views().findIndex(([n, h]) => n === spread && h === (single ? half : 0)); }
+// where the reader is, or is about to be if a page turn is still loading
+function curView() { const [n0, h0] = pend || [spread, half]; return views().findIndex(([n, h]) => n === n0 && h === (single ? Math.min(h0, halves(n0) - 1) : 0)); }
 function step(d) { const v = views(), i = curView() + d; if (i >= 0 && i < v.length) setSpread(v[i][0], false, v[i][1]); }
+function navButtons() { const v = views(), i = curView(); $("prevBtn").disabled = i <= 0; $("nextBtn").disabled = i >= v.length - 1; }
 function fillPick() {
   const sel = $("pick"); sel.textContent = "";
   for (const [n, h] of views()) {
