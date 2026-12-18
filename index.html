@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divine Service, Setting Three explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9e5e1,#17110f);--ink:light-dark(#1e1715,#f1ebe7);--mute:light-dark(#6b5f5a,#b4a8a2);--red:#a3232f;--redl:light-dark(#a3232f,#e0606b);--panel:light-dark(#fff,#241b19);--line:light-dark(#d4ccc6,#3d302c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.serif{font-family:"Tenor Sans","Optima","Candara",sans-serif;font-weight:400}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--redl);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+header{flex:none;width:100%;padding:6px 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+header .bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:nowrap}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.nav{display:flex;gap:6px;align-items:center;flex:1;justify-content:center}
+.nav select{flex:0 1 380px}
+header .btn{min-height:40px}
+.nav select{appearance:none;-webkit-appearance:none;font:inherit;font-size:16px;min-height:44px;border:1px solid var(--line);background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23a3232f' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px;border-radius:999px;padding:8px 38px 8px 16px;min-height:40px;color:var(--ink)}
+.arrow{width:44px;padding:0;display:grid;place-items:center}
+.arrow svg{width:16px;height:16px}
+.arrow:disabled{opacity:.35;cursor:default}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 16px;min-height:44px}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff}
+#status{font-size:14px;color:var(--mute)}
+</style>
+<header>
+  <h1 class="sr">Divine Service, Setting Three. Tap a red plus to look closer at that part of the service.</h1>
+  <div class="bar">
+    <div class="nav">
+      <button class="btn arrow" id="prevBtn" aria-label="Previous pages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <select id="pick" aria-label="Choose pages"></select>
+      <button class="btn arrow" id="nextBtn" aria-label="Next pages"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <button class="btn" id="editBtn" aria-pressed="false">Edit</button>
+  </div>
+</header>
+
+<style>
+main{flex:1;min-height:0;width:100%;margin:0;padding:0 4px 4px;display:grid;gap:8px;grid-template-rows:minmax(0,1fr)}
+main>section{min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+body.editing main{grid-template-columns:minmax(0,1fr) 340px}
+body.editing aside{overflow-y:auto;min-height:0;padding:0 4px 4px 0}
+@media(max-width:980px){body.editing{height:auto;overflow:visible}body.editing main{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}body.editing aside{overflow:visible}}
+.stagewrap{flex:none;max-width:100%;background:#fff;box-shadow:0 1px 3px #0003;padding:0}
+.stage{position:relative;aspect-ratio:792/612;container-type:inline-size;--bw:2px;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* page and blowups share one SVG coordinate system (792×612), so every screen shows an exact scaled copy */
+.stage svg{position:absolute;inset:0;width:100%;height:100%;display:block;background:#fff;overflow:visible}
+body.single .stage svg{overflow:hidden}
+body.single .stagewrap{box-shadow:none;background:transparent}
+body.single #pbg{filter:drop-shadow(0 1px 2px #0003)}
+body.single .stage svg{background:transparent}
+body.editing.drawing .stage svg{cursor:crosshair;touch-action:none}
+.area{fill:none;stroke:none;pointer-events:none}
+.area.peek{fill:#a3232f14;stroke:var(--red)}
+body.editing .area{pointer-events:all;fill:#a3232f12;stroke:#a3232fb0;cursor:move;touch-action:none}
+body.editing .area.sel{fill:#a3232f22;stroke:var(--red);stroke-dasharray:none}
+.h{fill:#fff;stroke:var(--red)}
+.h.nw,.h.se{cursor:nwse-resize}.h.ne,.h.sw{cursor:nesw-resize}
+.plus{cursor:pointer;outline:none;touch-action:none}
+.plus .hit{fill:transparent}
+.plus .in{transform-box:fill-box;transform-origin:center;transition:transform .15s}
+.plus:hover .in,.plus:focus-visible .in{transform:scale(1.15)}
+.plus .dot{fill:var(--red);stroke:#fff;filter:drop-shadow(0 1px 2px #0006)}
+.plus .cross{stroke:#fff;stroke-linecap:round;fill:none}
+.plus .ring{fill:none;stroke:var(--red);opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 2.6s ease-out infinite}
+.plus:focus-visible .dot{stroke:var(--ink)}
+body.editing .plus .ring{display:none}
+body.editing .plus{cursor:grab}
+.plus.sel .dot{stroke:var(--ink)}
+@keyframes ring{0%{transform:scale(.8);opacity:.7}70%,100%{transform:scale(1.5);opacity:0}}
+.draft{fill:#a3232f22;stroke:var(--red);pointer-events:none}
+.hint{flex:none;align-self:stretch;margin:4px 4px 0;color:var(--mute);font-size:14px}
+.hint:empty{display:none}
+@media(max-width:700px),(pointer:coarse) and (max-height:600px){.plus{border-width:1.5px}.plus::after{inset:-3px}}
+</style>
+<main>
+  <section>
+    <div class="stagewrap">
+      <div class="stage" id="stage">
+        <svg id="sv" viewBox="0 0 792 612" role="group" aria-label="Pages 184 and 185 of Divine Service, Setting Three: Confession and Absolution">
+          <defs><clipPath id="pc"><rect id="pcr" x="0" y="0" width="792" height="612"/></clipPath></defs>
+          <rect id="pbg" x="0" y="0" width="792" height="612" fill="#fff"/>
+          <image id="page" href="spread1.svg" x="0" y="0" width="792" height="612" preserveAspectRatio="none" clip-path="url(#pc)"/>
+          <g id="ov"></g>
+        </svg>
+      </div>
+    </div>
+    <p class="hint" id="hint"></p>
+  </section>
+
+  <style>
+  aside{display:none;align-content:start;gap:14px}
+  body.editing aside{display:grid}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .card h2{font-size:20px;margin:0 0 8px}
+  .card p{margin:0 0 10px;font-size:15px;color:var(--mute)}
+  .row{display:flex;flex-wrap:wrap;gap:8px}
+  label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+  input[type=text],textarea{width:100%;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+  textarea{min-height:170px;resize:vertical;line-height:1.5}
+  ol.list{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+  ol.list button{width:100%;text-align:start;border:1px solid transparent;background:none;border-radius:8px;padding:8px 10px;min-height:40px;display:flex;gap:10px;align-items:center}
+  ol.list button:hover{background:var(--bg)}
+  ol.list button.sel{border-color:var(--red);background:var(--bg)}
+  .dot{flex:none;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;display:grid;place-items:center;font-weight:700}
+  .danger{color:var(--redl)}
+  </style>
+  <aside id="aside">
+    <div class="card">
+      <h2>Edit blowups</h2>
+      <p>Choose <b>New blowup</b>, then drag across the page to highlight an area. Drag the <b style="color:var(--redl)">+</b> wherever you want it. Drag the box or its corners to adjust it.</p>
+      <div class="row">
+        <button class="btn primary" id="newBtn">New blowup</button>
+        <button class="btn" id="undoBtn" disabled>Undo</button>
+      </div>
+      <p id="status" style="margin:10px 0 0" aria-live="polite"></p>
+    </div>
+    <div class="card" id="editor" hidden>
+      <h2>Selected blowup</h2>
+      <label for="fTitle">Title</label>
+      <input type="text" id="fTitle" placeholder="e.g. The Invocation">
+      <label for="fBody">Explanation</label>
+      <textarea id="fBody" placeholder="Write the explanation. A blank line starts a new paragraph."></textarea>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="previewBtn">Preview</button>
+        <button class="btn danger" id="delBtn">Delete</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2 id="listTitle">On these pages</h2>
+      <ol class="list" id="list"></ol>
+    </div>
+    <div class="card">
+      <h2>Publish</h2>
+      <p>Edits here are a draft kept only in this browser. To publish them, choose <b>Copy all</b>, then on GitHub open <b>blowups.json</b>, choose Edit, replace everything with what you copied and commit.</p>
+      <div class="row">
+        <button class="btn" id="copyBtn">Copy all</button>
+        <button class="btn" id="importBtn">Paste backup</button>
+        <button class="btn" id="resetBtn">Discard draft</button>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<style>
+.scrim{position:fixed;inset:0;background:#120c0bb8;z-index:10;opacity:0;transition:opacity .25s}
+.scrim.show{opacity:1}
+.pop{position:fixed;z-index:11;background:var(--panel);color:var(--ink);border-radius:14px;box-shadow:0 20px 60px #0008;overflow:hidden;display:flex;flex-direction:column;max-height:calc(100vh - 32px)}
+.pop.side{flex-direction:row}
+.zoom{position:relative;overflow:hidden;background:#fff;flex:none;border-bottom:1px solid var(--line)}
+.pop.side .zoom{border-bottom:0;border-right:1px solid var(--line)}
+.zoom svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ptext{position:relative;padding:18px 22px 22px;overflow:auto}
+.ptext h2{font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin:0 0 10px;padding-right:44px;color:var(--redl)}
+.ptext p{margin:0 0 .8em;max-width:65ch}
+.ptext p:last-child{margin-bottom:0}
+.x{position:absolute;top:10px;right:10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--red);color:#fff;display:grid;place-items:center;z-index:2;box-shadow:0 2px 6px #0004}
+.x svg{width:16px;height:16px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);width:min(640px,92vw);padding:20px}
+dialog::backdrop{background:#120c0b99}
+dialog h2{margin:0 0 8px;font-size:22px}
+dialog textarea{min-height:220px;font:13px/1.4 ui-monospace,monospace}
+</style>
+<dialog id="dlg">
+  <h2 id="dlgTitle">Backup</h2>
+  <p id="dlgText" style="margin:0 0 10px;color:var(--mute)"></p>
+  <textarea id="dlgArea" aria-label="Backup text"></textarea>
+  <div class="row" style="margin-top:12px;justify-content:flex-end">
+    <button class="btn" id="dlgCancel">Close</button>
+    <button class="btn primary" id="dlgOk" hidden>Replace all with this</button>
+  </div>
+</dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const SW = 792, SH = 612, KEY = "ds3-blowups-v1";
+const SPREADS = {};
+[
+  ["184–185", "Confession and Absolution"],
+  ["186–187", "Introit, Kyrie, Gloria in Excelsis"],
+  ["188–189", "Gloria continued, Salutation and Collect"],
+  ["190–191", "Readings, Holy Gospel, Nicene Creed"],
+  ["192–193", "Apostles' Creed, Sermon, Offertory, Prayer"],
+  ["194–195", "Service of the Sacrament: Preface, Sanctus"],
+  ["196–197", "Lord's Prayer, Words of Our Lord, Pax Domini"],
+  ["198–199", "Agnus Dei, Distribution, Nunc Dimittis"],
+  ["200–201", "Thanksgiving, Salutation and Benedicamus"],
+  ["202", "Benedicamus, Benediction"]
+].forEach(([pg, what], i) => {
+  const n = i + 1, word = pg.includes("–") ? "Pages " : "Page ";
+  SPREADS[n] = {src: "spread" + n + ".svg", pages: pg, label: word + pg, what, hash: "pages-" + pg.replace("–", "-"),
+    alt: word + pg.replace("–", " and ") + " of Divine Service, Setting Three: " + what};
+});
+const COUNT = 10;
+const XICON = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+
+let items = [];          // {id, s, x,y,w,h, px,py, title, body, n}
+let spread = 1, editing = false, drawing = false, selId = null;
+// phones (and tablets held upright) show one hymnal page at a time: the same picture, cropped to its left or right half
+const oneMQ = matchMedia("(max-width: 700px), (orientation: portrait) and (max-width: 1024px)");
+let single = oneMQ.matches, half = 0;
+const HALF = SW / 2;
+const sideOf = it => (it.x + it.w / 2 < .5 ? 0 : 1);
+const halves = s => (s === COUNT ? 1 : 2);
+const PAD = 14; // margin (page units) beside a single page so a "+" at its edge shows whole
+const VW = () => (single ? HALF + 2 * PAD : SW);
+const VX = () => (single ? half * HALF - PAD : 0);
+const pageNo = (s, h) => SPREADS[s].pages.split("–")[h] || SPREADS[s].pages;
+let db = null, dbReady = false, canWrite = true;
+const undo = [];
+const timers = {};
+
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 16);
+const clean = o => ({id: String(o.id), s: Math.min(COUNT, Math.max(1, Math.round(+o.s) || 1)), x: +o.x || 0, y: +o.y || 0, w: +o.w || .1, h: +o.h || .1, px: +o.px || 0, py: +o.py || 0, title: String(o.title ?? ""), body: String(o.body ?? ""), n: +o.n || 0});
+const here = () => items.filter(i => i.s === spread && (!single || sideOf(i) === half)).sort((a, b) => a.n - b.n);
+const byId = id => items.find(i => i.id === id);
+
+/* ---------- storage ---------- */
+function status(t) { $("status").textContent = t; }
+function saveLocal() { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} }
+function loadLocal() { try { const v = JSON.parse(localStorage.getItem(KEY) || "[]"); if (Array.isArray(v)) return v.map(clean); } catch (e) {} return []; }
+
+function persist(id) {
+  saveLocal();
+  status("Draft saved in this browser. To publish it, choose Copy all and paste it into blowups.json on GitHub.");
+}
+function refused(e) {
+  canWrite = false;
+  status("Couldn't save. Only the page's owner can change the blowups.");
+  console.warn(e);
+}
+
+function pushUndo() {
+  undo.push(JSON.stringify(items));
+  if (undo.length > 60) undo.shift();
+  $("undoBtn").disabled = false;
+}
+function setAll(next) {
+  const before = new Map(items.map(i => [i.id, JSON.stringify(i)]));
+  items = next;
+  const after = new Set(items.map(i => i.id));
+  for (const i of items) if (before.get(i.id) !== JSON.stringify(i)) persist(i.id);
+  for (const id of before.keys()) if (!after.has(id)) persist(id);
+  if (selId && !byId(selId)) selId = null;
+  render();
+}
+function doUndo() {
+  if (!undo.length) return;
+  setAll(JSON.parse(undo.pop()).map(clean));
+  $("undoBtn").disabled = !undo.length;
+}
+
+/* ---------- rendering ---------- */
+const NS = "http://www.w3.org/2000/svg";
+// "+" radius in page units (centers never move; only the circle size changes)
+const plusR = () => (single ? 12 : 7.5); // phone single page: a little smaller than before (15); desktop: half size
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; }
+function render() {
+  const ov = $("ov");
+  const list = here();
+  const k = VW() / Math.max(1, $("sv").getBoundingClientRect().width || 792); // page units per screen pixel
+  $("sv").setAttribute("viewBox", `${VX()} 0 ${VW()} ${SH}`);
+  $("pcr").setAttribute("x", single ? half * HALF : 0); $("pcr").setAttribute("width", single ? HALF : SW);
+  $("pbg").setAttribute("x", single ? half * HALF : 0); $("pbg").setAttribute("width", single ? HALF : SW);
+  document.body.classList.toggle("single", single);
+  ov.textContent = "";
+  for (const it of list) {
+    const sel = it.id === selId, bw = (sel ? 2 : 1.5) * k;
+    // outline sits just outside the saved area, so the inside is exactly what was highlighted
+    const a = el("rect", {class: "area" + (sel ? " sel" : ""), x: it.x * SW - bw / 2, y: it.y * SH - bw / 2, width: it.w * SW + bw, height: it.h * SH + bw, "stroke-width": bw, "stroke-dasharray": 5 * k + " " + 3 * k}, ov);
+    a.dataset.id = it.id;
+    if (editing && sel) for (const c of ["nw", "ne", "sw", "se"]) {
+      const hs = 12 * k, cx = (c.includes("w") ? it.x : it.x + it.w) * SW, cy = (c.includes("n") ? it.y : it.y + it.h) * SH;
+      const h = el("rect", {class: "h " + c, x: cx - hs / 2, y: cy - hs / 2, width: hs, height: hs, rx: 2 * k, "stroke-width": 2 * k}, ov);
+      h.dataset.id = it.id; h.dataset.c = c;
+    }
+  }
+  for (const it of list) {
+    const g = el("g", {class: "plus" + (it.id === selId ? " sel" : ""), transform: `translate(${it.px * SW} ${it.py * SH})`, tabindex: 0, role: "button", "aria-label": "Zoom in: " + (it.title || "untitled blowup")}, ov);
+    g.dataset.id = it.id;
+    el("title", {}, g).textContent = it.title || "Untitled blowup";
+    const R = plusR(), c = R * .43;
+    el("circle", {class: "hit", r: R * 1.2}, g);
+    el("circle", {class: "ring", r: R * 1.2, "stroke-width": R * .13}, g);
+    const inner = el("g", {class: "in"}, g);
+    el("circle", {class: "dot", r: R, "stroke-width": R * .13}, inner);
+    el("path", {class: "cross", d: `M${-c} 0H${c}M0 ${-c}V${c}`, "stroke-width": R * .17}, inner);
+  }
+  // side list
+  const ol = $("list");
+  ol.textContent = "";
+  list.forEach((it, k) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.className = it.id === selId ? "sel" : "";
+    const d = document.createElement("span"); d.className = "dot"; d.textContent = k + 1;
+    const t = document.createElement("span"); t.textContent = it.title || "Untitled blowup";
+    b.append(d, t);
+    b.onclick = () => select(it.id);
+    li.append(b); ol.append(li);
+  });
+  if (!list.length) { const li = document.createElement("li"); li.style.color = "var(--mute)"; li.style.fontSize = "15px"; li.textContent = "None yet."; ol.append(li); }
+  $("listTitle").textContent = single ? "On page " + pageNo(spread, half) : "On " + SPREADS[spread].label.toLowerCase();
+  fillPick();
+  // editor
+  const it = byId(selId);
+  $("editor").hidden = !it;
+  if (it) {
+    if (document.activeElement !== $("fTitle")) $("fTitle").value = it.title;
+    if (document.activeElement !== $("fBody")) $("fBody").value = it.body;
+  }
+  $("hint").textContent = editing
+    ? (drawing ? "Drag across the page to highlight the area for this blowup. Press Esc to cancel." : "Click a box or a + to select it.")
+    : (dbReady ? "" : "Loading…");
+}
+
+function setSpread(s, fromHash, h = 0) {
+  spread = s; half = Math.min(h, halves(s) - 1);
+  $("page").setAttribute("href", SPREADS[s].src);
+  $("sv").setAttribute("aria-label", single ? "Page " + pageNo(s, half) + " of Divine Service, Setting Three" : SPREADS[s].alt);
+  const v = views(), i = curView();
+  $("prevBtn").disabled = i <= 0; $("nextBtn").disabled = i >= v.length - 1;
+  const si = byId(selId);
+  if (si && (si.s !== s || (single && sideOf(si) !== half))) selId = null;
+  if (drawing) { drawing = false; document.body.classList.remove("drawing"); }
+  if (!fromHash) { try { history.replaceState(null, "", "#" + SPREADS[s].hash); } catch (e) {} }
+  render();
+}
+function readHash() {
+  const h = location.hash.slice(1);
+  const n = Object.keys(SPREADS).find(k => SPREADS[k].hash === h);
+  setSpread(n ? +n : 1, true);
+}
+function views() {
+  const v = [];
+  for (let n = 1; n <= COUNT; n++) for (let h = 0; h < (single ? halves(n) : 1); h++) v.push([n, h]);
+  return v;
+}
+function curView() { return views().findIndex(([n, h]) => n === spread && h === (single ? half : 0)); }
+function step(d) { const v = views(), i = curView() + d; if (i >= 0 && i < v.length) setSpread(v[i][0], false, v[i][1]); }
+function fillPick() {
+  const sel = $("pick"); sel.textContent = "";
+  for (const [n, h] of views()) {
+    const c = items.filter(i => i.s === n && (!single || sideOf(i) === h)).length;
+    const o = document.createElement("option"); o.value = n + ":" + h;
+    o.textContent = (single ? pageNo(n, h) : SPREADS[n].pages) + " · " + SPREADS[n].what + (c ? "  (" + c + ")" : "");
+    sel.append(o);
+  }
+  sel.value = spread + ":" + (single ? half : 0);
+  $("prevBtn").setAttribute("aria-label", single ? "Previous page" : "Previous pages");
+  $("nextBtn").setAttribute("aria-label", single ? "Next page" : "Next pages");
+}
+
+function setEditing(on) {
+  editing = on; drawing = false;
+  document.body.classList.toggle("editing", on);
+  document.body.classList.remove("drawing");
+  $("editBtn").classList.toggle("on", on);
+  $("editBtn").setAttribute("aria-pressed", on);
+  $("editBtn").textContent = on ? "Done editing" : "Edit";
+  if (!on) selId = null;
+  render();
+  requestAnimationFrame(fit);
+}
+function select(id) { selId = id; render(); }
+
+/* ---------- pointer editing ---------- */
+const ov = $("ov");
+let drag = null;
+// screen point -> fraction of the whole two-page spread (what is saved), kept on the page being shown
+function xr() { return single ? [half * .5, half * .5 + .5] : [0, 1]; }
+function pt(e) {
+  const r = $("sv").getBoundingClientRect(), [a, b] = xr();
+  return {x: clamp((VX() + (e.clientX - r.left) / r.width * VW()) / SW, a, b), y: clamp((e.clientY - r.top) / r.height)};
+}
+
+$("sv").addEventListener("pointerdown", e => {
+  if (!editing) return;
+  const p = pt(e);
+  if (drawing) {
+    e.preventDefault();
+    const d = el("rect", {class: "draft", "stroke-width": 2 * VW() / $("sv").getBoundingClientRect().width}, ov);
+    drag = {mode: "draw", p0: p, el: d};
+    $("sv").setPointerCapture(e.pointerId);
+    return;
+  }
+  const plus = e.target.closest(".plus"), area = e.target.closest(".area, .h");
+  const t = plus || area;
+  if (!t) { if (selId) select(null); return; }
+  e.preventDefault();
+  const it = byId(t.dataset.id);
+  selId = it.id;
+  drag = {mode: plus ? "plus" : (e.target.dataset.c ? "resize:" + e.target.dataset.c : "move"), p0: p, start: {...it}, it, moved: false};
+  $("sv").setPointerCapture(e.pointerId);
+  render();
+});
+$("sv").addEventListener("pointermove", e => {
+  if (!drag) return;
+  const p = pt(e), dx = p.x - drag.p0.x, dy = p.y - drag.p0.y;
+  if (drag.mode === "draw") {
+    const x = Math.min(p.x, drag.p0.x), y = Math.min(p.y, drag.p0.y);
+    for (const [a, v] of [["x", x * SW], ["y", y * SH], ["width", Math.abs(dx) * SW], ["height", Math.abs(dy) * SH]]) drag.el.setAttribute(a, v);
+    return;
+  }
+  const sr = $("sv").getBoundingClientRect();
+  if (!drag.moved && Math.hypot(dx * SW / VW() * sr.width, dy * sr.height) < 3) return;
+  if (!drag.moved) { drag.moved = true; pushUndo(); }
+  const s = drag.start, it = drag.it, MIN = .015;
+  if (drag.mode === "plus") { const [xa, xb] = xr(); it.px = clamp(s.px + dx, xa, xb); it.py = clamp(s.py + dy); }
+  else if (drag.mode === "move") {
+    const [xa, xb] = xr();
+    it.x = clamp(s.x + dx, xa, Math.max(xa, xb - s.w)); it.y = clamp(s.y + dy, 0, 1 - s.h);
+    it.px = clamp(s.px + (it.x - s.x)); it.py = clamp(s.py + (it.y - s.y));
+  } else {
+    const c = drag.mode.slice(7);
+    let x1 = s.x, y1 = s.y, x2 = s.x + s.w, y2 = s.y + s.h;
+    if (c.includes("w")) x1 = clamp(Math.min(s.x + dx, x2 - MIN));
+    if (c.includes("e")) x2 = clamp(Math.max(x2 + dx, x1 + MIN));
+    if (c.includes("n")) y1 = clamp(Math.min(s.y + dy, y2 - MIN));
+    if (c.includes("s")) y2 = clamp(Math.max(y2 + dy, y1 + MIN));
+    Object.assign(it, {x: x1, y: y1, w: x2 - x1, h: y2 - y1});
+  }
+  render();
+});
+function endDrag(e) {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.mode === "draw") {
+    d.el.remove();
+    const p = pt(e), w = Math.abs(p.x - d.p0.x), h = Math.abs(p.y - d.p0.y);
+    drawing = false; document.body.classList.remove("drawing");
+    if (w < .01 || h < .01) { render(); return; }
+    pushUndo();
+    const x = Math.min(p.x, d.p0.x), y = Math.min(p.y, d.p0.y);
+    const it = clean({id: uid(), s: spread, x, y, w, h, px: clamp(x + w, .02, .98), py: clamp(y, .03, .97), title: "", body: "", n: Date.now()});
+    items.push(it); selId = it.id; persist(it.id); render();
+    $("fTitle").focus();
+    return;
+  }
+  if (d.moved) persist(d.it.id);
+}
+$("sv").addEventListener("pointerup", endDrag);
+$("sv").addEventListener("pointercancel", endDrag);
+
+ov.addEventListener("keydown", e => {
+  const plus = e.target.closest?.(".plus");
+  if (plus && !editing && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openPop(plus.dataset.id, plus); }
+});
+// a tap opens the "+" it hits, or the closest "+" within 24px (small icons on phones stay easy to tap)
+function nearestPlus(e) {
+  let best = null, bd = 24;
+  for (const g of $("ov").querySelectorAll(".plus")) {
+    const r = g.querySelector(".dot").getBoundingClientRect(), d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+    if (d < bd) { bd = d; best = g; }
+  }
+  return best;
+}
+$("sv").addEventListener("click", e => {
+  if (editing || drawing) return;
+  const plus = (e.detail === 0 && e.target.closest?.(".plus")) || nearestPlus(e) || e.target.closest?.(".plus");
+  if (plus) openPop(plus.dataset.id, plus);
+});
+// show the area when hovering / focusing a + in view mode
+for (const ev of ["pointerover", "focusin"]) ov.addEventListener(ev, e => {
+  const p = e.target.closest?.(".plus"); if (!p || editing) return;
+  ov.querySelector(`.area[data-id="${p.dataset.id}"]`)?.classList.add("peek");
+});
+for (const ev of ["pointerout", "focusout"]) ov.addEventListener(ev, e => {
+  const p = e.target.closest?.(".plus"); if (!p) return;
+  ov.querySelector(`.area[data-id="${p.dataset.id}"]`)?.classList.remove("peek");
+});
+
+/* ---------- editor fields ---------- */
+let typingUndo = null;
+for (const [fid, key] of [["fTitle", "title"], ["fBody", "body"]]) {
+  $(fid).addEventListener("focus", () => { typingUndo = JSON.stringify(items); });
+  $(fid).addEventListener("input", () => {
+    const it = byId(selId); if (!it) return;
+    if (typingUndo) { undo.push(typingUndo); typingUndo = null; $("undoBtn").disabled = false; }
+    it[key] = $(fid).value;
+    persist(it.id);
+    if (key === "title") render();
+  });
+}
+$("delBtn").onclick = () => {
+  const it = byId(selId); if (!it) return;
+  pushUndo();
+  items = items.filter(i => i !== it); selId = null;
+  persist(it.id); render();
+  status("Deleted. Use Undo to bring it back.");
+};
+$("previewBtn").onclick = () => { const b = ov.querySelector(`.plus[data-id="${selId}"]`); if (b) openPop(selId, b); };
+$("newBtn").onclick = () => { drawing = true; selId = null; document.body.classList.add("drawing"); render(); };
+$("undoBtn").onclick = doUndo;
+$("editBtn").onclick = () => setEditing(!editing);
+$("pick").onchange = () => { const [n, h] = $("pick").value.split(":").map(Number); setSpread(n, false, h); };
+$("prevBtn").onclick = () => step(-1);
+$("nextBtn").onclick = () => step(1);
+oneMQ.addEventListener("change", () => {
+  single = oneMQ.matches;
+  const si = byId(selId);
+  setSpread(spread, true, single && si && si.s === spread ? sideOf(si) : (single ? half : 0));
+  $("stage").style.width = ""; fit();
+});
+addEventListener("hashchange", readHash);
+
+addEventListener("keydown", e => {
+  if (e.key === "Escape" && drawing) { drawing = false; document.body.classList.remove("drawing"); render(); }
+  const inField = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
+  if (!inField && !open && !drag && !dlg.open && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  }
+  if (editing && !inField && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); }
+  if (editing && !inField && selId && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); $("delBtn").click(); }
+});
+
+/* ---------- backup ---------- */
+const dlg = $("dlg");
+$("copyBtn").onclick = async () => {
+  const txt = JSON.stringify(items.map(clean), null, 1);
+  $("dlgTitle").textContent = "Copy all";
+  $("dlgArea").value = txt; $("dlgArea").readOnly = true; $("dlgOk").hidden = true;
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) {}
+  $("dlgText").textContent = ok ? "Copied. Here is the same text, in case you need it." : "Select all of this text and copy it.";
+  dlg.showModal(); $("dlgArea").select();
+};
+$("importBtn").onclick = () => {
+  $("dlgTitle").textContent = "Paste backup";
+  $("dlgText").textContent = "Paste text you copied with Copy all. This replaces every blowup on both spreads (Undo can bring them back).";
+  $("dlgArea").value = ""; $("dlgArea").readOnly = false; $("dlgOk").hidden = false;
+  dlg.showModal(); $("dlgArea").focus();
+};
+$("dlgCancel").onclick = () => dlg.close();
+$("dlgOk").onclick = () => {
+  let v;
+  try { v = JSON.parse($("dlgArea").value); if (!Array.isArray(v)) throw 0; }
+  catch (e) { $("dlgText").textContent = "That text isn't a backup from this page. Check that you pasted all of it."; return; }
+  pushUndo(); setAll(v.map(clean)); dlg.close(); status("Backup restored.");
+};
+
+/* ---------- popup ---------- */
+let open = null;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+function openPop(id, btn) {
+  const it = byId(id); if (!it || open) return;
+  const scrim = document.createElement("div"); scrim.className = "scrim";
+  const pop = document.createElement("div"); pop.className = "pop";
+  pop.setAttribute("role", "dialog"); pop.setAttribute("aria-modal", "true");
+  const ar = (it.w * SW) / (it.h * SH);
+  const vw = innerWidth, vh = innerHeight, pad = 16;
+  const side = ar < 1.1 && vw >= 760;
+  let zw, zh;
+  if (side) { zh = Math.min(vh - 2 * pad, 680); zw = zh * ar; const maxZw = Math.min(vw - 2 * pad - 340, 640); if (zw > maxZw) { zw = maxZw; zh = zw / ar; } }
+  else { zw = Math.min(vw - 2 * pad, 980); zh = zw / ar; const maxZh = Math.min(vh * .62, 620); if (zh > maxZh) { zh = maxZh; zw = zh * ar; } }
+  if (side) pop.classList.add("side");
+  const zoom = document.createElement("div"); zoom.className = "zoom";
+  zoom.style.width = zw + "px"; zoom.style.height = zh + "px";
+  const zs = el("svg", {viewBox: `${it.x * SW} ${it.y * SH} ${it.w * SW} ${it.h * SH}`, preserveAspectRatio: "none", role: "img", "aria-label": "Close-up of the highlighted part of the page"});
+  el("image", {href: SPREADS[it.s].src, x: 0, y: 0, width: SW, height: SH, preserveAspectRatio: "none"}, zs);
+  zoom.append(zs);
+  const text = document.createElement("div"); text.className = "ptext";
+  const h = document.createElement("h2"); h.textContent = it.title || "Untitled blowup"; h.id = "popTitle";
+  text.append(h);
+  const paras = (it.body || "").split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  if (!paras.length && editing) { const p = document.createElement("p"); p.style.color = "var(--mute)"; p.textContent = "No explanation written yet."; text.append(p); }
+  for (const s of paras) { const p = document.createElement("p"); s.split("\n").forEach((ln, i) => { if (i) p.append(document.createElement("br")); p.append(ln); }); text.append(p); }
+  const x = document.createElement("button"); x.className = "x"; x.innerHTML = XICON; x.setAttribute("aria-label", "Close");
+  pop.setAttribute("aria-labelledby", "popTitle");
+  text.prepend(x);
+  pop.append(zoom, text);
+  if (side) pop.style.width = Math.min(vw - 2 * pad, zw + 380) + "px";
+  else pop.style.width = zw + "px";
+  pop.style.visibility = "hidden";
+  document.body.append(scrim, pop);
+  const r = pop.getBoundingClientRect();
+  const left = (vw - r.width) / 2, top = Math.max(pad, (vh - r.height) / 2);
+  pop.style.left = left + "px"; pop.style.top = top + "px"; pop.style.visibility = "";
+  const from = () => {
+    const b = btn.isConnected ? btn.getBoundingClientRect() : {left: vw / 2, top: vh / 2, width: 0, height: 0};
+    const s = Math.max(30 / r.width, .02);
+    const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+    return `translate(${cx - left - r.width * s / 2}px, ${cy - top - r.height * s / 2}px) scale(${s})`;
+  };
+  pop.style.transformOrigin = "0 0";
+  requestAnimationFrame(() => scrim.classList.add("show"));
+  if (!reduce.matches && pop.animate) {
+    pop.animate([{transform: from(), opacity: .3, borderRadius: "50%"}, {transform: "none", opacity: 1, borderRadius: "14px"}], {duration: 420, easing: "cubic-bezier(.2,.8,.2,1)"});
+  }
+  const close = () => {
+    if (!open) return; open = null;
+    document.removeEventListener("keydown", onKey);
+    scrim.classList.remove("show");
+    const done = () => { pop.remove(); scrim.remove(); btn.isConnected && btn.focus(); };
+    if (!reduce.matches && pop.animate) {
+      const a = pop.animate([{transform: "none", opacity: 1}, {transform: from(), opacity: .2, borderRadius: "50%"}], {duration: 300, easing: "cubic-bezier(.4,0,.8,.4)", fill: "forwards"});
+      a.onfinish = done;
+    } else done();
+  };
+  const onKey = e => {
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    if (e.key === "Tab") { e.preventDefault(); x.focus(); }
+  };
+  document.addEventListener("keydown", onKey);
+  x.onclick = close; scrim.onclick = close;
+  open = close;
+  x.focus();
+}
+
+/* ---------- fit the page to the window ---------- */
+const sec = $("stage").closest("section"), wrap = $("stage").parentElement;
+function fit() {
+  const cs = getComputedStyle(wrap), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+  const W = sec.clientWidth - padX;
+  const free = getComputedStyle(document.body).overflow === "hidden";
+  const hh = $("hint").offsetHeight ? $("hint").offsetHeight + 4 : 0;
+  const H = free ? sec.clientHeight - hh - padY : Infinity;
+  const nw = Math.max(120, Math.floor(Math.min(W, H * VW() / SH)));
+  $("stage").style.aspectRatio = VW() + " / " + SH;
+  if ($("stage").style.width !== nw + "px") { $("stage").style.width = nw + "px"; if (!drag) render(); }
+}
+const fitObs = new ResizeObserver(fit); fitObs.observe(sec); fitObs.observe(document.body); fitObs.observe($("hint"));
+
+/* ---------- start ---------- */
+// Visitors always see the published blowups (blowups.json). Add ?edit to the address to edit a draft
+// that is kept in this browser; Copy all gives the text to paste into blowups.json on GitHub.
+const CAN_EDIT = new URLSearchParams(location.search).has("edit");
+$("editBtn").hidden = !CAN_EDIT;
+readHash();
+setEditing(false);
+(async () => {
+  let published = [];
+  try {
+    const r = await fetch("blowups.json", {cache: "no-cache"});
+    if (!r.ok) throw new Error(r.status);
+    const v = await r.json();
+    if (Array.isArray(v)) published = v.map(clean);
+  } catch (e) { console.warn("Couldn't load blowups.json", e); }
+  const draft = CAN_EDIT ? loadLocal() : [];
+  let hasDraft = false;
+  try { hasDraft = CAN_EDIT && localStorage.getItem(KEY) !== null; } catch (e) {}
+  items = hasDraft ? draft : published.map(clean); // a copy, so edits never change the published list
+  dbReady = true;
+  if (CAN_EDIT) status(hasDraft ? "Showing your draft from this browser." : "Showing the published blowups. Your changes are kept as a draft in this browser.");
+  $("resetBtn") && ($("resetBtn").onclick = () => {
+    document.activeElement?.blur?.();
+    pushUndo(); setAll(published.map(clean));
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    status("Back to the published blowups.");
+  });
+  render();
+})();
+}
+</script>
+</body>
+</html>
