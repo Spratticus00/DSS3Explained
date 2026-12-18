@@ -104,13 +104,12 @@ body.editing .ref.sel{fill:#1f6feb40;stroke-width:2.5}
 .vpop p{margin:0 0 .6em;font:17px/1.5 Georgia,"Times New Roman",serif}
 .vpop p:last-child{margin-bottom:0}
 .vpop sup{font:700 11px "Source Sans 3",system-ui,sans-serif;color:var(--mute);margin-right:2px;vertical-align:.45em}
-#esvnote{flex:none;align-self:stretch;margin:2px 4px 0;font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
-#esvnote a{color:inherit}
-body:not(.shownote) #esvnote{display:none}
 ol.list .dot.blue{background:#1f6feb}
 ol.list .dot.empty{background:none;border:2px solid #1f6feb;color:#1f6feb}
 .hint{flex:none;align-self:stretch;margin:4px 4px 0;color:var(--mute);font-size:14px}
 .hint:empty{display:none}
+#credit{flex:none;align-self:stretch;margin:2px 4px 0;font-size:11px;line-height:1.3;color:var(--mute);text-align:center}
+#credit a{color:inherit}
 @media(max-width:700px),(pointer:coarse) and (max-height:600px){.plus{border-width:1.5px}.plus::after{inset:-3px}}
 </style>
 <main>
@@ -126,7 +125,7 @@ ol.list .dot.empty{background:none;border:2px solid #1f6feb;color:#1f6feb}
       </div>
     </div>
     <p class="hint" id="hint"></p>
-    <p id="esvnote">Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. <a href="https://www.esv.org" target="_blank" rel="noopener">www.esv.org</a></p>
+    <p id="credit">Service pages from <i>Lutheran Service Book</i>, © 2006 Concordia Publishing House. <a href="https://www.cph.org" target="_blank" rel="noopener">www.cph.org</a></p>
   </section>
 
   <style>
@@ -718,7 +717,7 @@ function fit() {
   const cs = getComputedStyle(wrap), padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight), padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
   const W = sec.clientWidth - padX;
   const free = getComputedStyle(document.body).overflow === "hidden";
-  const hh = ($("hint").offsetHeight ? $("hint").offsetHeight + 4 : 0) + ($("esvnote").offsetHeight ? $("esvnote").offsetHeight + 2 : 0);
+  const hh = ($("hint").offsetHeight ? $("hint").offsetHeight + 4 : 0) + $("credit").offsetHeight + 2;
   const H = free ? sec.clientHeight - hh - padY : Infinity;
   const nw = Math.max(120, Math.floor(Math.min(W, H * VW() / SH)));
   $("stage").style.aspectRatio = VW() + " / " + SH;
@@ -752,15 +751,10 @@ function verseFor(r) {
 }
 const hoverMQ = matchMedia("(hover: hover) and (pointer: fine)");
 const versesOn = () => hoverMQ.matches && !single && !editing;
-function syncNote() {
-  const show = hoverMQ.matches && !single && !editing && Object.values(verses).some(v => v.body.trim());
-  if (document.body.classList.contains("shownote") !== show) { document.body.classList.toggle("shownote", show); requestAnimationFrame(fit); }
-}
 hoverMQ.addEventListener("change", () => { render(); });
 oneMQ.addEventListener("change", () => hideVerse(true));
 
 function renderRefPanel() {
-  syncNote();
   const r = REFS.find(o => o.key === selRef);
   $("refEditor").hidden = !(editing && r);
   if (editing && r) {
