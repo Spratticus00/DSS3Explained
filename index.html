@@ -791,7 +791,7 @@ $("rClear").onclick = () => { if (!selRef) return; delete verses[selRef]; persis
 $("rPreview").onclick = () => { const z = $("ov").querySelector(`.ref[data-key="${selRef}"]`); if (z) showVerse(z, true); };
 
 // hover popup (desktop): grows out of the reference
-let vpop = null, vFor = null, vHide = 0;
+let vpop = null, vFor = null, vHide = 0, vWait = 0;
 function fillVerse(box, txt) {
   for (const para of txt.split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)) {
     const p = document.createElement("p");
@@ -829,12 +829,24 @@ function showVerse(zone, preview) {
   if (preview) { const off = ev => { if (!box.contains(ev.target)) { hideVerse(true); removeEventListener("pointerdown", off, true); } }; setTimeout(() => addEventListener("pointerdown", off, true)); }
 }
 function hideVerse(now) {
-  clearTimeout(vHide);
+  clearTimeout(vHide); if (now) clearTimeout(vWait);
   const go = () => { if (vpop) { const b = vpop; vpop = null; vFor = null; if (!now && !reduce.matches && b.animate) b.animate([{opacity: 1}, {opacity: 0}], {duration: 120}).onfinish = () => b.remove(); else b.remove(); } };
   if (now) go(); else vHide = setTimeout(go, 220);
 }
-$("sv").addEventListener("pointerover", e => { const z = e.target.closest?.(".ref"); if (z && versesOn()) showVerse(z); });
-$("sv").addEventListener("pointerout", e => { const z = e.target.closest?.(".ref"); if (z && versesOn() && !z.contains(e.relatedTarget)) hideVerse(); });
+// hover intent: the popup opens only after the cursor has rested on a reference for a moment,
+// so sweeping the mouse across the page doesn't set it off
+const HOVER_WAIT = 650;
+$("sv").addEventListener("pointerover", e => {
+  const z = e.target.closest?.(".ref"); if (!z || !versesOn()) return;
+  clearTimeout(vWait);
+  if (vpop && vFor === z.dataset.key) { clearTimeout(vHide); return; } // back onto the open one
+  vWait = setTimeout(() => { if (z.isConnected && versesOn()) showVerse(z); }, HOVER_WAIT);
+});
+$("sv").addEventListener("pointerout", e => {
+  const z = e.target.closest?.(".ref"); if (!z || z.contains(e.relatedTarget)) return;
+  clearTimeout(vWait);
+  if (versesOn()) hideVerse();
+});
 addEventListener("keydown", e => { if (e.key === "Escape") hideVerse(true); });
 
 /* ---------- start ---------- */
